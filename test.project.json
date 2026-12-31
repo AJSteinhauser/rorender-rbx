@@ -1,0 +1,16 @@
+{
+    "name": "rorender-tests",
+    "tree": {
+        "$className": "DataModel",
+        "ReplicatedStorage": {
+            "rorender": {
+                "$path": "default.project.json"
+            }
+        },
+        "ServerScriptService": {
+            "TestRunner": {
+                "$path": "tests/runner.server.luau"
+            }
+        }
+    }
+}

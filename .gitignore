@@ -6,3 +6,5 @@ dist
 .DS_Store
 .sourcemap.json
 sourcemap.json
+*.rbxl
+*.rbxl.lock
