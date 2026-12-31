@@ -6,8 +6,10 @@ import {
     Blockcaster,
     buildHeightPrepass,
     chainedBlockcast,
+    getPrepassCellWorldSize,
     HEIGHT_PREPASS_BAIL_MISS_RATIO,
     HEIGHT_PREPASS_CELL_WORLD_SIZE,
+    HEIGHT_PREPASS_MAX_CELLS,
     HEIGHT_PREPASS_MIN_CELLS_BEFORE_BAIL,
     MAX_SHAPECAST_DISTANCE,
     MAX_SHAPECAST_SEGMENTS
@@ -353,6 +355,23 @@ export = () => {
                     ).to.be.near(expected, EPSILON)
                 }
             }
+        })
+    })
+
+    describe("getPrepassCellWorldSize", () => {
+        it("should keep the base cell size on normal maps", () => {
+            expect(getPrepassCellWorldSize(10000, 10000)).to.equal(
+                HEIGHT_PREPASS_CELL_WORLD_SIZE
+            )
+        })
+
+        it("should grow cells so huge and thin maps stay under the cell cap", () => {
+            const maps = [new Vector2(200000, 200000), new Vector2(1e8, 10)]
+            maps.forEach((map) => {
+                const size = getPrepassCellWorldSize(map.X, map.Y)
+                const cells = math.ceil(map.X / size) * math.ceil(map.Y / size)
+                expect(cells <= HEIGHT_PREPASS_MAX_CELLS).to.equal(true)
+            })
         })
     })
 

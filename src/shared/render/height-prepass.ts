@@ -19,6 +19,24 @@ export const MAX_SHAPECAST_DISTANCE = 1024
 export const MAX_SHAPECAST_SEGMENTS = 16
 export const HEIGHT_PREPASS_MIN_CELLS_BEFORE_BAIL = 256
 export const HEIGHT_PREPASS_BAIL_MISS_RATIO = 0.9
+export const HEIGHT_PREPASS_MAX_CELLS = 2 ** 20
+const MAX_BLOCKCAST_SIZE = 512
+const CELL_GROWTH_FACTOR = 1.05
+
+export function getPrepassCellWorldSize(
+    worldWidth: number,
+    worldDepth: number
+) {
+    let cellWorldSize = HEIGHT_PREPASS_CELL_WORLD_SIZE
+    while (
+        math.ceil(worldWidth / cellWorldSize) *
+            math.ceil(worldDepth / cellWorldSize) >
+        HEIGHT_PREPASS_MAX_CELLS
+    ) {
+        cellWorldSize *= CELL_GROWTH_FACTOR
+    }
+    return cellWorldSize
+}
 
 export function chainedBlockcast(
     origin: CFrame,
@@ -54,12 +72,18 @@ export function buildHeightPrepass(
     blockcast: Blockcaster = workspaceBlockcast
 ): HeightPrepassGrid {
     const rayUnit = rayVector.Unit
-    const cellWorldSize = HEIGHT_PREPASS_CELL_WORLD_SIZE
+    const cellWorldSize = getPrepassCellWorldSize(
+        imageDimensions.X * settings.resolution,
+        imageDimensions.Y * settings.resolution
+    )
     const cellPixelSize = cellWorldSize / settings.resolution
     const cellsX = math.ceil(imageDimensions.X / cellPixelSize)
     const cellsZ = math.ceil(imageDimensions.Y / cellPixelSize)
     const boxFootprint = cellWorldSize * HEIGHT_PREPASS_FOOTPRINT_OVERLAP
-    const margin = cellWorldSize
+    const margin = HEIGHT_PREPASS_CELL_WORLD_SIZE
+    if (boxFootprint > MAX_BLOCKCAST_SIZE) {
+        return { cellPixelSize, cellsX: 0, cellsZ: 0, shifts: [] }
+    }
 
     const params = new RaycastParams()
     params.FilterType = Enum.RaycastFilterType.Exclude
