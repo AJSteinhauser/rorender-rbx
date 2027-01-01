@@ -1,3 +1,4 @@
+//!native
 import { ImageBuffers } from "shared/file/file.modal"
 
 const WATER_OPACITY = 0.7

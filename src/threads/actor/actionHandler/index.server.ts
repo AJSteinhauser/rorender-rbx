@@ -1,3 +1,4 @@
+//!native
 import {
     computePixel,
     delayForScriptExhuastion

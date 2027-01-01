@@ -1,3 +1,4 @@
+//!native
 import { Settings, StructureGrouping } from "shared/settings/settings.model"
 import {
     ActorHelperRequest,

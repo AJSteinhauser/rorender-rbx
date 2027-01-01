@@ -1,3 +1,4 @@
+//!native
 import { Settings } from "shared/settings/settings.model"
 import {
     FILE_FORMAT_DATA_ORDER,
