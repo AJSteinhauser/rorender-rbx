@@ -14,3 +14,5 @@ export function to32BitBinaryString(value: number): string {
 
     return binaryString
 }
+
+export const YIELD_CHECK_INTERVAL = 10000

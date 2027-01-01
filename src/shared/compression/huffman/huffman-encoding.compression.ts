@@ -6,7 +6,7 @@ import {
     Node,
     ReconstructedNode
 } from "./huffman.model"
-import { to32BitBinaryString } from "../compression.utils"
+import { to32BitBinaryString, YIELD_CHECK_INTERVAL } from "../compression.utils"
 import { ScalingBuffer } from "../autoscaling-buffer.util"
 
 const writeBufferBitLength = 31
@@ -78,7 +78,9 @@ export const huffmanEncode = (
 
     let startTime = tick()
     while (symbolIdx < buffer.len(image)) {
-        startTime = delayForScriptExhuastion(startTime)
+        if (symbolIdx % YIELD_CHECK_INTERVAL === 0) {
+            startTime = delayForScriptExhuastion(startTime)
+        }
 
         const preOperationSpaceRemaining = leftBitIdx + 1
         const symbol = buffer.readu8(image, symbolIdx)
@@ -119,7 +121,9 @@ export const huffmanEncode = (
 
     const output = buffer.create(bufferStore.size() * 4)
     bufferStore.forEach((value, idx) => {
-        startTime = delayForScriptExhuastion(startTime)
+        if (idx % YIELD_CHECK_INTERVAL === 0) {
+            startTime = delayForScriptExhuastion(startTime)
+        }
         buffer.writeu32(output, idx * 4, value)
     })
     return { data: output, bitLength: bitCounter }
@@ -242,7 +246,9 @@ export const generatePriorityQueue = (buff: buffer): Node[] => {
 
     let startTime = tick()
     for (let i = 0; i < buffer.len(buff); i++) {
-        startTime = delayForScriptExhuastion(startTime)
+        if (i % YIELD_CHECK_INTERVAL === 0) {
+            startTime = delayForScriptExhuastion(startTime)
+        }
         const value = buffer.readu8(buff, i)
         const frequency = frequencyMap.get(value) || 0
         frequencyMap.set(value, frequency + 1)

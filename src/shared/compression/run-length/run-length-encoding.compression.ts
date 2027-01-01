@@ -5,6 +5,7 @@ import {
     RunLengthSequence
 } from "./run-length.model"
 import { ScalingBuffer } from "../autoscaling-buffer.util"
+import { YIELD_CHECK_INTERVAL } from "../compression.utils"
 
 export const runLengthEncode = (image: buffer): buffer => {
     let idx = 0
@@ -22,7 +23,9 @@ export const runLengthEncode = (image: buffer): buffer => {
 
     let startTime = tick()
     while (idx < buffer.len(image) - 1) {
-        startTime = delayForScriptExhuastion(startTime)
+        if (idx % YIELD_CHECK_INTERVAL === 0) {
+            startTime = delayForScriptExhuastion(startTime)
+        }
         const nextValue = buffer.readu8(image, idx + 1)
         if (current === nextValue && count < MAX_RUN_LENGTH) {
             count++
@@ -63,7 +66,9 @@ export const runLengthDecode = (image: buffer): buffer => {
         idx + RUN_LENGTH_UNIT_SIZE <= imageLength;
         idx += RUN_LENGTH_UNIT_SIZE
     ) {
-        startTime = delayForScriptExhuastion(startTime)
+        if (idx % (YIELD_CHECK_INTERVAL * RUN_LENGTH_UNIT_SIZE) === 0) {
+            startTime = delayForScriptExhuastion(startTime)
+        }
         totalLength += buffer.readu16(image, idx)
     }
 
@@ -76,7 +81,9 @@ export const runLengthDecode = (image: buffer): buffer => {
         idx + RUN_LENGTH_UNIT_SIZE <= imageLength;
         idx += RUN_LENGTH_UNIT_SIZE
     ) {
-        startTime = delayForScriptExhuastion(startTime)
+        if (idx % (YIELD_CHECK_INTERVAL * RUN_LENGTH_UNIT_SIZE) === 0) {
+            startTime = delayForScriptExhuastion(startTime)
+        }
         const { length, value } = readRunLengthSequence(image, idx)
         buffer.fill(output, outIdx, value, length)
         outIdx += length
