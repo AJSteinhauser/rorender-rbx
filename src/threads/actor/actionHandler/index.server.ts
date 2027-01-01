@@ -77,7 +77,7 @@ actor?.BindToMessage(SET_HEIGHT_PREPASS_MESSAGE, (grid: HeightPrepassGrid) => {
     cachedHeightPrepass = grid
 })
 
-actor?.BindToMessage(COMPUTE_ROW_MESSAGE, (message: ActorMessage) => {
+actor?.BindToMessageParallel(COMPUTE_ROW_MESSAGE, (message: ActorMessage) => {
     let startTime = tick()
     const imageDimensions = getImageDimensions(message.settings)
     message.renderConstants.materialMap = getRenderMaterialMap() // Update material map to actually use enum instead of stringified versions
