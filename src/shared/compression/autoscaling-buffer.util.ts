@@ -1,3 +1,4 @@
+//!native
 const AUTO_ALLOCATE_SIZE = 100000
 
 export class ScalingBuffer {
